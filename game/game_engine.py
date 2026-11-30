@@ -1,0 +1,69 @@
+import random
+import numpy as np
+
+class GameEngine:
+    def __init__(self, width=15, height=15):
+        self.width = width
+        self.height = height
+        self.reset()
+
+    def reset(self):
+        self.snake = [(0,0)]
+        self.direction = (1,0)
+        self.score = 0
+        self.game_over = False
+        self.generate_food()
+
+    def generate_food(self):
+        while True:
+            food = (random.randint(0, self.width - 1),random.randint(0, self.height - 1))
+            if food in self.snake:
+                continue
+            else:
+                self.food = food
+                break
+
+    def change_direction(self, new_direction):
+        if new_direction not in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            return
+        if new_direction == (-self.direction[0], -self.direction[1]):
+            return
+        self.direction = new_direction
+
+    def move(self):
+        # Move snake
+        new_head = (self.snake[0][0] + self.direction[0], self.snake[0][1]+self.direction[1])
+        eat = (self.food == new_head)
+        if self.check_collision(new_head, eat):
+            self.game_over = True
+            return
+        self.snake.insert(0, new_head)
+        if not eat:
+            self.snake.pop()
+        if eat:
+            self.score += 1
+            self.generate_food()
+
+    def check_collision(self, new_head, eat):
+        x, y = new_head
+        body = self.snake[:-1]
+        if x < 0 or x >= self.width or y < 0 or y >= self.height:
+            return True
+        if eat:
+            return False
+        if new_head in body:
+            return True
+        return False
+
+    def get_state(self):
+        return {"snake": self.snake, "direction": self.direction, "food": self.food, "score": self.score, "game_over": self.game_over}
+
+    def display(self):
+        # Display board
+        board = np.full((self.height, self.width), ".", dtype="<U1")
+        for x, y in self.snake:
+            board[y, x] = "S"
+
+        x, y = self.food
+        board[y, x] = "F"
+        print(board)
