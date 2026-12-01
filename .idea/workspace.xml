@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="d512556a-34da-4349-8d66-59fe7ba23646" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/Snake_AI.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/Snake_AI.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Tests/test_engine.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/game/game_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/game/game_engine.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/game/renderer.py" beforeDir="false" afterPath="$PROJECT_DIR$/game/renderer.py" afterDir="false" />
@@ -37,6 +37,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.game_engine.executor": "Run",
     "Python.main.executor": "Run",
+    "Python.test_engine.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",

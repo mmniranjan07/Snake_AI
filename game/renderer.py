@@ -1,11 +1,10 @@
-
 import pygame
-
 
 class Renderer:
     def __init__(self, game, cell_size=30):
 
         pygame.init()
+
         self.game = game
         self.cell_size = cell_size
 
@@ -40,16 +39,12 @@ class Renderer:
         self.food_color = (255, 75, 90)
         self.text_color = (240, 245, 255)
 
-        # Movement animation
+        # Animation
         self.previous_snake = list(game.snake)
         self.move_started = pygame.time.get_ticks()
         self.move_duration = 300
 
     def begin_move(self):
-        """
-        Save the snake's previous positions
-        before the engine updates its state.
-        """
 
         self.previous_snake = list(self.game.snake)
         self.move_started = pygame.time.get_ticks()
@@ -78,68 +73,40 @@ class Renderer:
 
         positions = []
 
-        for i, (x, y) in enumerate(self.game.snake):
+        old_snake = self.previous_snake
+        new_snake = self.game.snake
 
-            current_x = (
-                x * self.cell_size
-                + self.cell_size // 2
-            )
+        for i, (new_x, new_y) in enumerate(new_snake):
 
-            current_y = (
-                self.hud_height
-                + y * self.cell_size
-                + self.cell_size // 2
-            )
-
-            if i == 0:
-
-                old_x, old_y = self.previous_snake[0]
+            # Previous position of this segment
+            if i < len(old_snake):
+                old_x, old_y = old_snake[i]
 
             else:
+                # Newly added segment after eating
+                old_x, old_y = old_snake[-1]
 
-                old_index = min(
-                    i,
-                    len(self.previous_snake) - 1
-                )
-
-                old_x, old_y = self.previous_snake[old_index]
-
-            previous_x = (
+            start_x = (
                 old_x * self.cell_size
                 + self.cell_size // 2
             )
 
-            previous_y = (
+            start_y = (
                 self.hud_height
                 + old_y * self.cell_size
                 + self.cell_size // 2
             )
 
-            # Head moves from its previous position
-            # to its new position.
-            if i == 0:
+            end_x = (
+                new_x * self.cell_size
+                + self.cell_size // 2
+            )
 
-                start_x, start_y = previous_x, previous_y
-                end_x, end_y = current_x, current_y
-
-            # Body segments follow the previous
-            # position of the segment ahead of them.
-            else:
-
-                ahead_x, ahead_y = self.previous_snake[i - 1]
-
-                end_x = (
-                    ahead_x * self.cell_size
-                    + self.cell_size // 2
-                )
-
-                end_y = (
-                    self.hud_height
-                    + ahead_y * self.cell_size
-                    + self.cell_size // 2
-                )
-
-                start_x, start_y = previous_x, previous_y
+            end_y = (
+                self.hud_height
+                + new_y * self.cell_size
+                + self.cell_size // 2
+            )
 
             visual_x = start_x + (end_x - start_x) * progress
             visual_y = start_y + (end_y - start_y) * progress
@@ -168,7 +135,7 @@ class Renderer:
                 thickness
             )
 
-            # Rounded joints
+            # Rounded body joints
             for pos in positions[1:]:
 
                 pygame.draw.circle(
@@ -197,24 +164,28 @@ class Renderer:
         dx, dy = self.game.direction
 
         if dx == 1:
+
             eyes = [
                 (cx + 5, cy - 5),
                 (cx + 5, cy + 5)
             ]
 
         elif dx == -1:
+
             eyes = [
                 (cx - 5, cy - 5),
                 (cx - 5, cy + 5)
             ]
 
         elif dy == -1:
+
             eyes = [
                 (cx - 5, cy - 5),
                 (cx + 5, cy - 5)
             ]
 
         else:
+
             eyes = [
                 (cx - 5, cy + 5),
                 (cx + 5, cy + 5)
@@ -252,7 +223,7 @@ class Renderer:
             self.cell_size // 2 - 1
         )
 
-        # Main food orb
+        # Main food
         pygame.draw.circle(
             self.screen,
             self.food_color,

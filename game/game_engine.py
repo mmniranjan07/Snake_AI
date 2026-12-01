@@ -67,3 +67,66 @@ class GameEngine:
         x, y = self.food
         board[y, x] = "F"
         print(board)
+
+    def take_action(self, action):
+        if action == 0:
+            matrix = np.array([[0,1],[-1,0]])
+            og = np.array(self.direction)
+            self.direction = tuple(np.dot(matrix, og))
+
+        elif action == 1:
+            pass
+
+        elif action == 2:
+            matrix = np.array([[0, -1], [1, 0]])
+            og = np.array(self.direction)
+            self.direction = tuple(np.dot(matrix, og))
+
+        else:
+            raise ValueError("Action must be 0, 1, or 2")
+
+    def get_observation(self):
+        head = self.snake[0]
+        food = self.food
+
+        x, y = head
+        dx, dy = self.direction
+
+        forward = (dx, dy)
+        left = (dy, -dx)
+        right = (-dy, dx)
+        back = (-dx, -dy)
+
+        forward_pos = (x + forward[0], y + forward[1])
+        left_pos = (x + left[0], y + left[1])
+        right_pos = (x + right[0], y + right[1])
+
+        def is_dangerous(pos):
+            px, py = pos
+
+            return int(
+                px < 0 or px >= self.width or
+                py < 0 or py >= self.height or
+                pos in self.snake[:-1]
+            )
+
+        danger_forward = is_dangerous(forward_pos)
+        danger_left = is_dangerous(left_pos)
+        danger_right = is_dangerous(right_pos)
+
+        food_vector = (food[0] - x, food[1] - y)
+
+        food_ahead = int(np.dot(food_vector, forward) > 0)
+        food_behind = int(np.dot(food_vector, back) > 0)
+        food_left = int(np.dot(food_vector, left) > 0)
+        food_right = int(np.dot(food_vector, right) > 0)
+
+        return [
+            danger_forward,
+            danger_left,
+            danger_right,
+            food_ahead,
+            food_behind,
+            food_left,
+            food_right
+        ]
