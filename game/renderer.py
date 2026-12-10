@@ -2,7 +2,6 @@ import pygame
 
 class Renderer:
     def __init__(self, game, cell_size=30):
-
         pygame.init()
 
         self.game = game
@@ -78,7 +77,6 @@ class Renderer:
 
         for i, (new_x, new_y) in enumerate(new_snake):
 
-            # Previous position of this segment
             if i < len(old_snake):
                 old_x, old_y = old_snake[i]
 
@@ -120,6 +118,9 @@ class Renderer:
     def draw_snake(self):
 
         positions = self.get_animated_positions()
+
+        if not positions:
+            return
 
         radius = self.cell_size // 2 - 3
         thickness = radius * 2
@@ -202,6 +203,10 @@ class Renderer:
 
     def draw_food(self):
 
+        # No food when the board is full
+        if self.game.food is None:
+            return
+
         x, y = self.game.food
 
         cx = (
@@ -256,7 +261,7 @@ class Renderer:
 
         # Title
         title = self.font.render(
-            "SNAKE",
+            "SNAKE AI",
             True,
             self.head_color
         )
@@ -360,5 +365,4 @@ class Renderer:
         pygame.display.flip()
 
     def close(self):
-
         pygame.quit()

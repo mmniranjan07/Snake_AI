@@ -15,13 +15,14 @@ class GameEngine:
         self.generate_food()
 
     def generate_food(self):
-        while True:
-            food = (random.randint(0, self.width - 1),random.randint(0, self.height - 1))
-            if food in self.snake:
-                continue
-            else:
-                self.food = food
-                break
+        available_positions = [(x, y) for x in range(self.width) for y in range(self.height) if (x, y) not in self.snake]
+
+        if not available_positions:
+            self.food = None
+            self.game_over = True
+            return
+
+        self.food = random.choice(available_positions)
 
     def change_direction(self, new_direction):
         if new_direction not in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
@@ -64,8 +65,9 @@ class GameEngine:
         for x, y in self.snake:
             board[y, x] = "S"
 
-        x, y = self.food
-        board[y, x] = "F"
+        if self.food is not None:
+            x, y = self.food
+            board[y, x] = "F"
         print(board)
 
     def take_action(self, action):
@@ -88,38 +90,48 @@ class GameEngine:
     def get_observation(self):
         head = self.snake[0]
         food = self.food
-
         x, y = head
         dx, dy = self.direction
+        snake_len = len(self.snake)
+
+        big_snake = 1 if snake_len >= 45 else 0
+        small_snake = 1 if snake_len  <= 15 else 0
+        med_snake = 1 if (snake_len > 15 and snake_len < 45) else 0
 
         forward = (dx, dy)
         left = (dy, -dx)
         right = (-dy, dx)
         back = (-dx, -dy)
-
         forward_pos = (x + forward[0], y + forward[1])
         left_pos = (x + left[0], y + left[1])
         right_pos = (x + right[0], y + right[1])
 
         def is_dangerous(pos):
             px, py = pos
-
-            return int(
-                px < 0 or px >= self.width or
-                py < 0 or py >= self.height or
-                pos in self.snake[:-1]
-            )
+            return int(px < 0 or px >= self.width or py < 0 or py >= self.height or pos in self.snake[:-1])
 
         danger_forward = is_dangerous(forward_pos)
         danger_left = is_dangerous(left_pos)
         danger_right = is_dangerous(right_pos)
 
-        food_vector = (food[0] - x, food[1] - y)
-
-        food_ahead = int(np.dot(food_vector, forward) > 0)
-        food_behind = int(np.dot(food_vector, back) > 0)
-        food_left = int(np.dot(food_vector, left) > 0)
-        food_right = int(np.dot(food_vector, right) > 0)
+        if food is not None:
+            food_vector = (food[0] - x, food[1] - y)
+            food_ahead = int(np.dot(food_vector, forward) > 0)
+            food_behind = int(np.dot(food_vector, back) > 0)
+            food_left = int(np.dot(food_vector, left) > 0)
+            food_right = int(np.dot(food_vector, right) > 0)
+            food_distance = np.sqrt((self.snake[0][0] - self.food[0]) ** 2 + (self.snake[0][1] - self.food[1]) ** 2)
+            food_far = 1 if food_distance >= 8 else 0
+            food_near = 1 if food_distance <= 3 else 0
+            food_med = 1 if (food_distance < 8 and food_distance > 3) else 0
+        else:
+            food_ahead = 0
+            food_behind = 0
+            food_left = 0
+            food_right = 0
+            food_far = 0
+            food_near = 0
+            food_med = 0
 
         return [
             danger_forward,
@@ -128,5 +140,35 @@ class GameEngine:
             food_ahead,
             food_behind,
             food_left,
-            food_right
+            food_right,
+            food_far,
+            food_med,
+            food_near,
+            big_snake,
+            small_snake,
+            med_snake
         ]
+
+    def step(self, action):
+        if self.game_over:
+            return self.get_observation(), 0, True, {}
+
+        old_score = self.score
+        self.take_action(action)
+        self.move()
+        done = self.game_over
+
+        if done:
+            if len(self.snake) == self.width * self.height:
+                reward = 100
+            else:
+                reward = -10
+        elif old_score < self.score:
+            reward = 10
+        else:
+            reward = -0.1
+
+        info = self.get_state()
+        obs = self.get_observation()
+
+        return obs, reward, done, info
